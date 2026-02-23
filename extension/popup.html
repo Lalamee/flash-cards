@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+    body {
+      width: 400px;
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 15px;
+    }
+    .header-title { display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; color: #1e293b; }
+    
+    /* Стили для выбора объема */
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+    .input-group select { 
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; 
+      font-size: 14px; outline: none; background: white;
+    }
+
+    .btn {
+      width: 100%; padding: 14px; background-color: var(--primary); color: white;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: 0.2s; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+    }
+    .btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+    .btn:disabled { background-color: #cbd5e1; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .progress-container { display: none; margin-bottom: 15px; }
+    .progress-text { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; text-align: right; }
+    .progress-bar { width: 100%; height: 6px; background-color: #e5e7eb; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background-color: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+    .deck-container { display: none; flex-direction: column; gap: 15px; }
+    .flashcard {
+      background: var(--card-bg); border-radius: 16px; padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05); cursor: pointer;
+      border: 1px solid #e5e7eb; transition: 0.3s ease; min-height: 150px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .flashcard:hover { border-color: var(--primary); box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15); }
+    
+    .card-q { font-size: 16px; font-weight: 600; text-align: center; line-height: 1.4; color: #1f2937; }
+    .card-a {
+      font-size: 15px; color: #4b5563; text-align: center; margin-top: 20px; padding-top: 20px;
+      border-top: 1px dashed #d1d5db; display: none; opacity: 0; transition: opacity 0.3s ease;
+    }
+    .flashcard.revealed .card-a { display: block; opacity: 1; }
+    .click-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 15px; }
+    .flashcard.revealed .click-hint { display: none; }
+
+    .action-buttons { display: none; gap: 10px; margin-top: 10px; }
+    .btn-action {
+      flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600;
+      color: white; cursor: pointer; transition: 0.2s; font-size: 14px;
+    }
+    .btn-correct { background-color: var(--success); }
+    .btn-correct:hover { background-color: #059669; }
+    .btn-wrong { background-color: var(--danger); }
+    .btn-wrong:hover { background-color: #dc2626; }
+
+    .results-screen { display: none; text-align: center; padding: 20px 0; }
+    .results-circle {
+      width: 100px; height: 100px; border-radius: 50%; background: #e0e7ff;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 24px; font-weight: bold; color: var(--primary);
+      border: 4px solid var(--primary);
+    }
+    .status-msg { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 15px; }
+    .error-msg { color: #b91c1c; background: #fef2f2; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-title">
+      <span style="font-size: 24px;">📚</span>
+      <div>
+        <h1>AI Flashcards</h1>
+        <div style="font-size: 11px; color: var(--text-muted);">Project by Kurilov Dmitry</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="startScreen">
+    <div class="input-group">
+      <label for="cardAmount">Объем генерации:</label>
+      <select id="cardAmount">
+        <option value="small">Кратко (3-5 карточек) ⚡</option>
+        <option value="medium" selected>Средне (10-15 карточек) ⚖️</option>
+        <option value="large">Максимум (20-30 карточек) 🧠</option>
+      </select>
+    </div>
+
+    <button id="generateBtn" class="btn">Проанализировать сайт</button>
+    <div id="status" class="status-msg">Готов к созданию карточек</div>
+    <div id="errorBox" class="error-msg"></div>
+  </div>
+
+  <div id="studyScreen" style="display: none;">
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-text" id="progressText">1 из 10</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="deck-container" id="deckContainer">
+      <div class="flashcard" id="activeCard">
+        <div class="card-q" id="questionText">Загрузка вопроса...</div>
+        <div class="click-hint">Нажмите, чтобы увидеть ответ</div>
+        <div class="card-a" id="answerText">Ответ...</div>
+      </div>
+      
+      <div class="action-buttons" id="actionButtons">
+        <button class="btn-action btn-wrong" id="btnWrong">✖ Не помню</button>
+        <button class="btn-action btn-correct" id="btnCorrect">✔ Знаю</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsScreen" class="results-screen">
+    <div class="results-circle" id="scoreCircle">0%</div>
+    <h2 style="margin-bottom: 5px;">Обучение завершено!</h2>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;" id="scoreText">Вы запомнили 0 из 0 карточек.</p>
+    <button class="btn" id="restartBtn">Начать заново</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
